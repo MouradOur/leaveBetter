@@ -11,9 +11,9 @@ Offer aid commitment
 
 ### 1.1 Brief Description
 
-A logged-in Volunteer selects a verified aid need (e.g., from the map view in UC7) and opens the offer form to pledge support. The Volunteer specifies what they can contribute (volunteer time, skills, or materials), adds an optional message and contact/availability details, and submits the offer. The system validates the input, saves the commitment, updates the need's fulfillment progress if applicable, and notifies the Reporter.
+A logged-in Volunteer selects a verified aid need (e.g., from the map view in UC7) and opens the offer form to pledge support. The Volunteer specifies what they can contribute (volunteer time, skills, or materials), adds an optional message and contact/availability details, and submits the offer. The system validates the input, saves the commitment with the status "Offered" and notifies the Reporter. The status of the need itself does not change.
 
-Behavior as executable scenarios: [UC9 feature file]
+Behavior as executable scenarios: [UC9 feature file](../features/UC09_offer_aid_commitment.feature)
 
 ## 2. Flow of Events
 
@@ -32,7 +32,7 @@ Behavior as executable scenarios: [UC9 feature file]
 3. The Volunteer selects one or more contribution types (volunteer time, skills, or materials) and enters an optional message along with their contact/availability details.
 4. The Volunteer submits the offer.
 5. The system validates the submitted offer data and confirms that the need is still active and available.
-6. The system saves the aid commitment and updates the request status to "In Progress" if it was previously "Verified".
+6. The system saves the aid commitment with the status "Offered". The status of the need does not change.
 7. The system notifies the Reporter about the new aid offer.
 8. The system displays a confirmation message to the Volunteer ("Offer submitted") with an option to view their offers.
 9. The use case ends.
@@ -73,8 +73,9 @@ Behavior as executable scenarios: [UC9 feature file]
 
 ## 5. Postconditions
 
-- **Success:** The aid commitment is saved in the database, the Reporter is notified, and the Volunteer sees the confirmation screen.
+- **Success:** The aid commitment is saved with the status "Offered", the status of the need is unchanged, the Reporter is notified, and the Volunteer sees the confirmation screen.
 - **Failure:** No commitment is saved, and the Reporter is not notified.
+- **Multiple Offers:** Several Volunteers can offer aid for the same need. Each offer is saved as its own aid commitment.
 
 ## 6. Extension Points
 
