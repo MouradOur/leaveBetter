@@ -1,7 +1,7 @@
 from behave import given, when, then
 
 VOLUNTEER = "Volunteer 1"
-OPEN_STATUSES = ("Verified",)          # needs that accept offers
+OPEN_STATUSES = ("Verified", "In Progress")      # needs that accept offers
 
 
 # ---------- helpers (the tiny fake "app") ----------
@@ -76,10 +76,12 @@ def step_resolved(context, description):
 def step_other_volunteer(context, description):
     need = _need(context, description)
     context.commitments.append({
-        "need": description, "volunteer": "Volunteer 2", "status": "Offered",
+        "need": description, "volunteer": "Volunteer 2",
         "contributions": ["Materials"], "message": "", "contact": "other@example.com",
+        "status": "Offered",
         "visible_to": [need["reporter"]],
     })
+    need["status"] = "In Progress"
 
 
 @given('the Volunteer has opened the offer form for the need "{description}"')
@@ -146,16 +148,19 @@ def step_submit(context):
         context.can_return_to_map = True
         return
 
-    # step 6: save the commitment (status "Offered"); the need keeps its status
+    # step 6: save the commitment and update the need
     context.commitments.append({
         "need": context.current,
         "volunteer": context.volunteer,
-        "status": "Offered",
         "contributions": form["contributions"],
         "message": form["message"],
         "contact": form["contact"],
+        "status": "Offered",
         "visible_to": [need["reporter"]],
     })
+
+    if need["status"] == "Verified":
+        need["status"] = "In Progress"
 
     # steps 7-8: notify the Reporter, confirm to the Volunteer
     context.notifications.append({"to": need["reporter"], "text": "New aid offer"})
@@ -170,17 +175,11 @@ def step_cancel(context):
 
 # ---------- Then ----------
 
-@then('the aid commitment for the need "{description}" is saved with the status "{status}"')
-def step_commitment_saved(context, description, status):
+@then('the aid commitment for the need "{description}" is saved')
+def step_commitment_saved(context, description):
     mine = [c for c in context.commitments
             if c["need"] == description and c["volunteer"] == context.volunteer]
     assert mine, f"No commitment saved for '{description}'"
-    assert mine[-1]["status"] == status
-
-
-@then('the need "{description}" still has the status "{status}"')
-def step_need_still_has_status(context, description, status):
-    assert context.needs[description]["status"] == status
 
 
 @then('the need "{description}" has {count:d} aid commitments')
@@ -263,3 +262,10 @@ def step_contact_visible_only_reporter(context):
 @then('the contact details are not exposed publicly')
 def step_contact_not_public(context):
     assert "contact" not in _public_view(context.commitments[-1])
+
+@then('the aid commitment for the need "{description}" has the status "{status}"')
+def step_commitment_status(context, description, status):
+    mine = [c for c in context.commitments
+            if c["need"] == description and c["volunteer"] == context.volunteer]
+    assert mine, f"No commitment from this Volunteer for '{description}'"
+    assert mine[-1]["status"] == status

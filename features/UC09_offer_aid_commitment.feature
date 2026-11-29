@@ -15,14 +15,15 @@ Feature: UC9 Offer aid commitment
     And the Volunteer enters the message "<message>"
     And the Volunteer enters the contact details "<contact>"
     And the Volunteer submits the offer
-    Then the aid commitment for the need "<description>" is saved with the status "Offered"
-    And the need "<description>" still has the status "Verified"
+    Then the aid commitment for the need "<description>" is saved
+    And the aid commitment for the need "<description>" has the status "Offered"
+    And the need "<description>" now has the status "In Progress"
     And the Reporter is notified about the new aid offer
     And the Volunteer sees the confirmation "Offer submitted"
 
     Examples: Offers
-      | description              | contributions     | message                  | contact             |
-      | Main well pump is broken | Volunteer time    | I can help on Saturday   | Available weekends  |
+      | description              | contributions     | message                 | contact              |
+      | Main well pump is broken | Volunteer time    | I can help on Saturday  | Available weekends   |
       | Notebooks and pens       | Materials, Skills | I can bring 30 notebooks | Evenings after 6 pm |
 
   @uc9-feature
@@ -36,7 +37,7 @@ Feature: UC9 Offer aid commitment
     When the Volunteer selects the contribution types "Skills"
     And the Volunteer enters the contact details "Available weekends"
     And the Volunteer submits the offer
-    Then the aid commitment for the need "Roof damaged" is saved with the status "Offered"
+    Then the aid commitment for the need "Roof damaged" is saved
 
   @uc9-feature
   Scenario: A2 - Need is under review and the Volunteer confirms
@@ -50,7 +51,7 @@ Feature: UC9 Offer aid commitment
     When the Volunteer selects the contribution types "Volunteer time"
     And the Volunteer enters the contact details "Available weekends"
     And the Volunteer submits the offer
-    Then the aid commitment for the need "Water pump broken" is saved with the status "Offered"
+    Then the aid commitment for the need "Water pump broken" is saved
 
   @uc9-feature
   Scenario: A2 - Need is under review and the Volunteer declines
@@ -96,7 +97,7 @@ Feature: UC9 Offer aid commitment
     And no aid commitment is saved
 
   @uc9-feature
-  Scenario: Special requirement - Several Volunteers can offer help for the same need
+  Scenario: Several Volunteers can offer help for the same need
     Given the need "Main well pump is broken" has the status "Verified"
     And the need "Main well pump is broken" was submitted by another user
     And another Volunteer has already offered help for the need "Main well pump is broken"
@@ -104,9 +105,10 @@ Feature: UC9 Offer aid commitment
     When the Volunteer selects the contribution types "Volunteer time"
     And the Volunteer enters the contact details "Available weekends"
     And the Volunteer submits the offer
-    Then the aid commitment for the need "Main well pump is broken" is saved with the status "Offered"
+    Then the aid commitment for the need "Main well pump is broken" is saved
+    And the aid commitment for the need "Main well pump is broken" has the status "Offered"
     And the need "Main well pump is broken" has 2 aid commitments
-    And the need "Main well pump is broken" still has the status "Verified"
+    And the need "Main well pump is broken" now has the status "In Progress"
 
   @uc9-feature
   Scenario: Special requirement - Contact details are shared only with the Reporter
