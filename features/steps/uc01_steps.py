@@ -1,6 +1,8 @@
 from behave import given, when, then
 from selenium.webdriver.common.by import By
 
+ALLOWED_TYPES = (".jpg", ".png", ".pdf")
+
 @given('The Reporter is logged in')
 def step_impl(context):
 
