@@ -13,7 +13,7 @@ Browse needs on map
 
 A logged-in Volunteer opens the interactive map view to discover verified community aid needs. The system loads active, verified needs and displays them as color-coded pins based on urgency. The Volunteer can search by location or keyword, apply filters (such as category, urgency, or distance), and select any pin to inspect its full details and optionally proceed to offer help (UC9).
 
-Behavior as executable scenarios: [UC7 feature file]()
+Behavior as executable scenarios: [UC7 feature file](/features/UC07_browse_needs_on_map.feature)
 
 ## 2. Flow of Events
 
@@ -30,7 +30,7 @@ Behavior as executable scenarios: [UC7 feature file]()
 1. The Volunteer opens the interactive map page.
 2. The system loads all verified and active aid needs.
 3. The system displays the needs as pins on the map, color-coded by urgency level (red for critical/immediate, yellow for medium urgency, green for in progress).
-4. The Volunteer optionally enters a location/keyword in the search bar or applies filters (category, urgency, distance)[cite: 5, 6].
+4. The Volunteer optionally enters a location/keyword in the search bar or applies filters (category, urgency, distance).
 5. The system updates the map pins to match the search and filter criteria.
 6. The Volunteer selects a need pin on the map.
 7. The system displays the need detail card showing the location, category, urgency, status ("Verified"), description, and any "Under review" warning marker if flagged.
