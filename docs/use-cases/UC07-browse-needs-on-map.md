@@ -3,7 +3,7 @@
 **Type:** CRUD – **Read**
 **Primary actor:** Volunteer (logged-in user)
 **Supporting systems:** Google Maps JavaScript API
-**Extends / Leads to:** [UC8: Filter by category and urgency](UC08-filter-by-category-and-urgency.md), [UC9: Offer aid commitment](UC09-offer-aid-commitment.md)
+**Extends / Leads to:** UC8: Filter by category and urgency, [UC9: Offer aid commitment](UC09-offer-aid-commitment.md)
 
 ## 1. Use-Case Name
 
@@ -54,7 +54,7 @@ Behavior as executable scenarios: [UC7 feature file](/features/UC07_browse_needs
 
 **A3: Volunteer flags the report** (at step 7)
 1. While viewing the need detail card, the Volunteer identifies suspicious or inappropriate content and selects "Flag".
-2. The flow continues to [UC6: Flag a report].
+2. The flow continues to UC6: Flag a report.
 
 ## 3. Special Requirements
 
