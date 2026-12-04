@@ -168,6 +168,11 @@ The class diagram below shows the **Model** classes (the 7 classes of the design
 2. The controller creates a `ModerationLog` row (`decision = approved`).
 3. The need's status changes to *Verified*, so it appears on the map (UC7).
 
+**UC7, Browse needs on map (planned flow):**
+1. The volunteer opens the interactive map page.
+2. The system loads verified and active aid needs as color-coded pins based on urgency.
+3. The volunteer selects a pin to view the full details and optionally proceeds to offer help (UC9) or flag the report.
+
 
 **UC9, Offer aid commitment (planned flow):**
 1. The volunteer selects a verified/in-progress need and opens the offer form.
