@@ -162,6 +162,11 @@ The class diagram below shows the **Model** classes (the 7 classes of the design
 4. The model saves an `AidNeed` with status *Pending Review* and the reporter's id.
 5. The location is geotagged (UC3) and the answer goes back as JSON.
 
+**UC3, Geotag location on map (planned flow):**
+1. The user specifies an address or drops a pin on the map.
+2. The Google Maps API and Geocoding API resolve coordinates (latitude and longitude).
+3. The validated coordinates are attached to the aid report draft.
+
 **UC5, Validate need (planned flow):**
 
 1. A moderator opens the pending list and approves a need.
