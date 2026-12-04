@@ -168,6 +168,13 @@ The class diagram below shows the **Model** classes (the 7 classes of the design
 2. The controller creates a `ModerationLog` row (`decision = approved`).
 3. The need's status changes to *Verified*, so it appears on the map (UC7).
 
+
+**UC9, Offer aid commitment (planned flow):**
+1. The volunteer selects a verified/in-progress need and opens the offer form.
+2. The volunteer selects contribution types (time, skills, materials) and submits the offer.
+3. The backend validates that the user is not the reporter and that the need is active.
+4. The system saves the `AidCommitment` with status *Offered*, updates the need status to *In Progress* (if previously *Verified*), and notifies the reporter.
+
 ---
 
 ## 6. Process View
