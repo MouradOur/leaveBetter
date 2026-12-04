@@ -2,7 +2,7 @@
 
 **Type:** CRUD – **Update** (changes the status of a need)
 **Primary actor:** Moderator
-**Related use cases:** [UC1](UC01-submit-aid-need-with-evidence.md) (creates the pending need), UC7 (shows verified needs on the map)
+**Related use cases:** [UC1](UC01-submit-aid-need-with-evidence.md) (creates the pending need), [UC7] (shows verified needs on the map)
 
 ## 1. Use-Case Name
 
