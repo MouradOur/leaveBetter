@@ -107,7 +107,7 @@ Inspired by mutual-aid networks and responsible travel ideas, LeaveBetter connec
 | ID  | Use Case                         | CRUD   | Link                                                      |
 |-----|----------------------------------|--------|-----------------------------------------------------------|
 | UC1 | Submit aid need with evidence    | Create | [UC1](use-cases/UC01-submit-aid-need-with-evidence.md)    |
-| UC3 | Geotag location on map           | Create | [UC3](use-cases/UC3-geotag-location-on-map.md)           |
+| UC3 | Geotag location on map           | Create | [UC3](use-cases/UC03-geotag-location-on-map.md)           |
 | UC5 | Validate need                    | Update | [UC5](use-cases/UC05-validate-need.md)                    |
 | UC7 | Browse needs on map              | Read   | [UC7](use-cases/UC07-browse-needs-on-map.md)              |
 | UC9 | Offer aid commitment             | Create | [UC9](use-cases/UC09-offer-aid-commitment.md)            |
@@ -153,12 +153,12 @@ Every user must register before using the platform, so that each report, flag an
 Registered users log in to use the platform. Moderators log in with moderator privileges.
 
 ##### [3.1.3 Submit aid need (UC1)](use-cases/UC01-submit-aid-need-with-evidence.md)
-This is the core feature of the platform. A reporter submits an aid request. The user chooses a category (such as water, education, or health), sets the urgency level, enters a description, and sets the location. New requests get the status Pending Review.
+This is the core feature of the platform. A reporter submits an aid request. The user chooses a category (such as water, education, or health), sets the urgency level, enters a title and a description, and sets the location. New requests get the status Pending Review.
 
 ##### 3.1.4 Upload verification photo (UC2)
-When submitting an aid request, the reporter can optionally attach an image as proof. This helps moderators verify that the request is genuine.
+When submitting an aid request, the reporter can optionally attach a photo or PDF document as proof. This helps moderators verify that the request is genuine.
 
-##### [3.1.5 Geotag location on map (UC3)](use-cases/UC3-geotag-location-on-map.md)
+##### [3.1.5 Geotag location on map (UC3)](use-cases/UC03-geotag-location-on-map.md)
 When creating a report, the location must be specified. The system uses the Google Maps API to convert an address into coordinates and to place a pin accurately on the map. If this fails, the user picks the location manually on the map.
 
 ##### 3.1.6 Review pending and flagged reports (UC4)
@@ -182,7 +182,7 @@ If a moderator confirms that a report is fraudulent, a duplicate or violates the
 Users can filter map markers by category (e.g., only "Clean water") or urgency (e.g., "Critical") to find relevant requests quickly.
 
 ##### [3.1.12 Offer aid commitment (UC9)](use-cases/UC09-offer-aid-commitment.md)
-A user can click an "Offer Aid" button on a verified request to state what supplies or time they can provide, notifying the Reporter. A user cannot offer aid on their own request. If the request is marked "Under review", the system first shows a warning message and the user must confirm before continuing.
+A user can click "Offer Aid" on a request with the status Verified or In Progress to state what supplies or time they can provide, notifying the Reporter. The first offer changes the status from Verified to In Progress. A user cannot offer aid on their own request. If the request is marked "Under review", the system first shows a warning message and the user must confirm before continuing.
 
 ##### 3.1.13 Update fulfillment status (UC10)
 Once aid is delivered, the Reporter of the request or the Volunteer who committed can change the status from "In Progress" to "Resolved". Resolved requests are archived and no longer shown on the map.
@@ -201,10 +201,10 @@ The user interface is designed to work smoothly on mobile web browsers so travel
 Submitting an aid report takes under 3 minutes and requires no technical training or complex forms.
 
 #### 3.2.3 Clear visual indicators
-Map markers use simple, standard colors based on urgency:
 - Red: Critical / Immediate
 - Yellow: Medium urgency
-- Green: In progress
+- Blue: Low urgency
+- Green: In progress (replaces the urgency color)
 
 A request that is flagged shows a small warning icon on its marker and on its detail card with the text "Under review". The icon is used instead of a new color, so it also works for color-blind users.
 

@@ -29,11 +29,11 @@ Behavior as executable scenarios: [UC7 feature file](/features/UC07_browse_needs
 
 1. The Volunteer opens the interactive map page.
 2. The system loads all verified and active aid needs.
-3. The system displays the needs as pins on the map, color-coded by urgency level (red for critical/immediate, yellow for medium urgency, green for in progress).
+3. The system displays the needs as pins on the map, color-coded by urgency level (red for critical/immediate, yellow for medium urgency, green for in progress, blue for low urgency).
 4. The Volunteer optionally enters a location/keyword in the search bar or applies filters (category, urgency, distance).
 5. The system updates the map pins to match the search and filter criteria.
 6. The Volunteer selects a need pin on the map.
-7. The system displays the need detail card showing the location, category, urgency, status ("Verified"), description, and any "Under review" warning marker if flagged.
+7. The system displays the need detail card showing the title, location, category, urgency, status ("Verified"), description, and any "Under review" warning marker if flagged.
 8. The Volunteer reviews the details and chooses whether to offer help:
    - If the Volunteer selects "Offer help", the flow continues to [UC9: Offer aid commitment](UC09-offer-aid-commitment.md).
    - If the Volunteer closes the detail card without offering help, the system returns to the map view.
@@ -59,7 +59,7 @@ Behavior as executable scenarios: [UC7 feature file](/features/UC07_browse_needs
 ## 3. Special Requirements
 
 - **Performance:** The interactive map must load and display up to 100 markers within 2 seconds on a regular mobile connection, and API queries should respond within 300 ms.
-- **Accessibility & Visual Indicators:** Map markers use standard urgency colors (red, yellow, green), while flagged reports display a distinct warning icon alongside the text "Under review" rather than relying solely on color.
+- **Accessibility & Visual Indicators:** Map markers use standard urgency colors (red, yellow, green, blue), while flagged reports display a distinct warning icon alongside the text "Under review" rather than relying solely on color.
 - **Visibility Rule:** Only needs with the status "Verified" (or active "In Progress") are displayed on the map; "Pending Review", "Rejected", and "Resolved" needs are excluded.
 - **Mobile-First Usability:** The map and detail card must be fully responsive and usable on mobile web browsers.
 

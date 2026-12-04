@@ -1,6 +1,5 @@
 # LeaveBetter — Software Architecture Document
 
-**Version:** 0.1 (draft)
 **Status:** Design baseline, 22 November 2026. The class and database designs are agreed; application implementation has not started yet.
 **Course:** Software Engineering I
 
@@ -157,7 +156,7 @@ The class diagram below shows the **Model** classes (the 7 classes of the design
 
 **UC1, Submit aid need (planned flow):**
 
-1. The frontend sends the description, category and evidence to the backend.
+1. The frontend sends the title, description, category, urgency and evidence to backend.
 2. `urls.py` routes the request to the controller for needs.
 3. The serializer validates the fields.
 4. The model saves an `AidNeed` with status *Pending Review* and the reporter's id.

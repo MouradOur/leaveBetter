@@ -3,7 +3,7 @@
 **Type:** CRUD – **Create**
 **Primary actor:** Reporter
 **Supporting systems:** Google Maps JavaScript API & Geocoding API
-**Included by:** [UC1: Submit aid need with evidence](UC01-submit-aid-need-with-evidence.md)
+**Included by:** [UC1: Submit aid need with evidence](../use-cases/UC01-submit-aid-need-with-evidence.md)
 
 ## 1. Use-Case Name
 
@@ -13,7 +13,7 @@ Geotag location on map
 
 During the creation of an aid need report (UC1), a logged-in Reporter specifies the exact geographical location of the need by searching for an address/place or dragging a pin on an interactive map. The system resolves the address into valid latitude and longitude coordinates using the Google Geocoding API, displays the resolved address and pin for confirmation, and attaches the coordinates to the report.
 
-Behavior as executable scenarios: [UC3 feature file](../features/UC03_geotag_location.feature)
+Behavior as executable scenarios: [UC3 feature file](/features/UC03_geotag_location.feature)
 
 ## 2. Flow of Events
 

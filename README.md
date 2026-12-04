@@ -11,7 +11,8 @@ LeaveBetter/
 ├–– assets/                             # Project images
 ├── docs/                               # Project documentation & engineering artifacts
 │   ├── use-cases/                      # Use Cases specific documentation
-│   ├─  RUP SAD                         # Complete  
+│   │   └─ img/                         # UC images
+│   ├─  RUP_SAD                         # Complete  
 │   └── SRS.md                          # Complete 
 ├── features/
 │   └── steps/  

@@ -32,6 +32,7 @@ Feature: UC7 Browse needs on map
       | Main well pump is broken | Verified    | Water        | Critical | Village center | red    |
       | Notebooks and pens       | Verified    | Education    | Medium   | Primary school | yellow |
       | Roof damaged             | In Progress | Construction | Medium   | Old town       | green  |
+      | School wall paint        | Verified    | Construction | Low      | School         | blue   |
 
   @uc7-feature
   Scenario: Basic flow - search by keyword updates the pins

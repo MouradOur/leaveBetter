@@ -32,7 +32,9 @@ def _color(need):
         return "red"
     if need["urgency"] == "Medium":
         return "yellow"
-    return "grey"          # not defined in UC7 (e.g. low urgency)
+    if need["urgency"] == "Low":
+        return "blue"
+    return "grey"         # not defined in UC7 (e.g. low urgency)
 
 
 def _refresh(context):

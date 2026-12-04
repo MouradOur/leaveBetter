@@ -3,7 +3,7 @@
 **Type:** CRUD – **Create**
 **Primary actor:** Reporter
 **Supporting systems:** none directly (geolocation is handled in UC3)
-**Includes:** [UC3: Geotag location on map](UC03-geotag-location-on-map.md)
+**Includes:** [UC3: Geotag location on map](../use-cases/UC03-geotag-location-on-map.md)
 
 
 ## 1. Use-Case Name
@@ -12,9 +12,9 @@ Submit aid need with evidence
 
 ### 1.1 Brief Description
 
-A logged-in Reporter submits a community aid need with a description, a category and evidence (photos or documents). The system validates the input, geotags the location (UC3) and saves the need as "Pending Review" so a Moderator can check it before it becomes visible on the map.
+A logged-in Reporter submits a community aid need with title, a description, a category, an urgency level and optional evidence. The system validates the input, geotags the location (UC3) and saves the need as "Pending Review" so a Moderator can check it before it becomes visible on the map.
 
-Behavior as executable scenarios: [UC1 feature file](../features/UC01_submit_aid_need.feature)
+Behavior as executable scenarios: [UC1 feature file](/features/UC01_submit_aid_need.feature)
 
 ## 2. Flow of Events
 
@@ -30,8 +30,8 @@ Behavior as executable scenarios: [UC1 feature file](../features/UC01_submit_aid
 
 1. The Reporter selects "Report a need".
 2. The system shows the report form.
-3. The Reporter enters the description of the need and its category.
-4. The Reporter attaches evidence (photos or documents).
+3. The Reporter enters the title and description of the need, its category and its urgency (Medium is preselected)
+4. The Reporter optionally attaches evidence (JPG, PNG or PDF, max. 5 MB).
 5. The Reporter submits the form.
 6. The system validates the input.
 7. The system geotags the location of the need (include [UC3](UC03-geotag-location-on-map.md)).
@@ -62,8 +62,9 @@ Behavior as executable scenarios: [UC1 feature file](../features/UC01_submit_aid
 
 ## 3. Special Requirements
 
-- Allowed file types and maximum file size for evidence must be defined.
+- Allowed evidence: JPG, PNG or PDF, maximum 5 MB.
 - Evidence is stored securely and is not visible to volunteers before the need is verified.
+- Required fields: title, description and category. Urgency is required too, with Medium preselected.
 
 ## 4. Preconditions
 

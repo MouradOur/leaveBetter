@@ -31,7 +31,6 @@ classDiagram
     class UrgencyEnum {
         <<enumeration>>
         Critical
-        High
         Medium
         Low
     }

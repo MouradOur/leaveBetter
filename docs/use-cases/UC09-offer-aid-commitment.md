@@ -26,7 +26,7 @@ Behavior as executable scenarios: [UC9 feature file](/features/UC09_offer_aid_co
 
 ### 2.3 Basic Flow
 
-1. The Volunteer selects a verified aid need and clicks "Offer help" / "Offer Aid" to open the offer form (from step 8 of UC7).
+1. The Volunteer selects a verified or in-progress aid need and clicks "Offer help" / "Offer Aid" to open the offer form (from step 8 of UC7).
 2. The system displays the aid offer form.
 3. The Volunteer selects one or more contribution types (volunteer time, skills, or materials) and enters an optional message along with their contact/availability details.
 4. The Volunteer submits the offer.
@@ -68,7 +68,7 @@ Behavior as executable scenarios: [UC9 feature file](/features/UC09_offer_aid_co
 ## 4. Preconditions
 
 - The Volunteer is registered and logged in.
-- The Volunteer is viewing an active, verified aid need submitted by another user.
+- The Volunteer is viewing an aid need with the status "Verified" or "In Progress", submitted by another user.
 
 ## 5. Postconditions
 

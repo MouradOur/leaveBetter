@@ -17,7 +17,7 @@ def step_logged_in(context):
 
 @given('the Reporter has opened the report form')
 def step_form_open(context):
-    context.form = {"description": "", "category": None, "evidence": None}
+    context.form = {"title": "", "description": "", "category": None, "urgency": "Medium", "evidence": None}
     context.errors = set()
     context.notified = False
 
@@ -53,20 +53,26 @@ def step_evidence(context, evidence):
 
 @when('the Reporter submits the form')
 def step_submit(context):
-    context.errors.discard("description")
-    context.errors.discard("location")
+    context.errors.difference_update({"title", "description", "category", "location"})
+    if not context.form["title"]:
+        context.errors.add("title")
     if not context.form["description"]:
         context.errors.add("description")
+    if not context.form["category"]:
+        context.errors.add("category")
+    if context.errors & {"title", "description", "category"}:
         return
     if not context.location_ok:
         context.errors.add("location")
         return
     context.need = {
+        "title": context.form["title"],
         "description": context.form["description"],
         "category": context.form["category"],
         "evidence": context.form["evidence"],
         "location": "geotagged",
         "status": "Pending Review",
+        "urgency": context.form["urgency"],
     }
     context.saved.append(context.need)
     context.notified = True
@@ -123,3 +129,21 @@ def step_nothing_saved(context):
 @then('the report form is closed')
 def step_form_closed(context):
     assert context.form is None
+
+@when('the Reporter selects the urgency "{urgency}"')
+def step_urgency(context, urgency):
+    context.form["urgency"] = urgency
+
+
+@then('the saved aid need has the urgency "{urgency}"')
+def step_saved_urgency(context, urgency):
+    assert context.need["urgency"] == urgency
+
+@when('the Reporter enters the title "{title}"')
+def step_title(context, title):
+    context.form["title"] = title
+
+
+@then('the saved aid need has the title "{title}"')
+def step_saved_title(context, title):
+    assert context.need["title"] == title
