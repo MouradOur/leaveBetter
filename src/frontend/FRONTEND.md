@@ -513,6 +513,72 @@ onOfferHelp(need) → navigate(`/needs/${need.id}/offer`)
 
 ---
 
+## UC9 — Offer Aid Commitment
+
+### Offer Commitment — `POST /api/needs/{id}/commit/`
+
+**Auth required.**
+
+Request body:
+
+| Field | Type | Required | Notes |
+|-------|------|----------|-------|
+| `contributions` | string | yes | e.g. "Volunteer time, Skills, Materials" |
+| `message` | string | no | optional message to the reporter |
+| `contact` | string | yes | availability / contact details |
+
+Success `201`:
+```json
+{
+  "id": 7,
+  "status": "offered",
+  "contributions": "Volunteer time",
+  "message": "I can help on Saturday",
+  "contact": "Available weekends",
+  "created_at": "2026-12-06T10:00:00Z"
+}
+```
+
+Error `400` — missing required field:
+```json
+{ "contributions": ["This field is required."] }
+{ "contact": ["This field is required."] }
+```
+
+Error `400` — need no longer available (A3):
+```json
+{ "detail": "This need is no longer available." }
+```
+
+Error `403` — own need (self-commitment restriction):
+```json
+{ "detail": "You cannot offer aid on your own need." }
+```
+
+**Side effect:** if the need had status `verified`, the backend automatically transitions it to `in_progress`. If it was already `in_progress`, it stays `in_progress`. Multiple volunteers can commit to the same need.
+
+**GDPR:** `contact` is **never** returned in `GET /api/needs/map/` or any public endpoint. It is only accessible to the Reporter (future reporter-only endpoint). Never render contact info publicly.
+
+**Scaffold:** `src/features/needs/components/OfferAidForm.jsx`, `src/features/needs/api/needsApi.js → offerCommitment()`
+
+---
+
+### UC9 flows to implement
+
+| Flow | Trigger | Required behaviour |
+|------|---------|-------------------|
+| Basic | Valid form submit | POST to commit, show "Offer submitted", call onSuccess() |
+| A1: Missing fields | Submit with empty contributions or contact | Show inline validation error, do not POST |
+| A2: Need under review | `need.is_flagged === true` | Show warning dialog before form; Confirm → show form; Decline → call onCancel() |
+| A3: Need unavailable | API returns 400 "no longer available" | Show error message + "Back to map" button |
+| A4: Cancel | User clicks Cancel at any point | Call onCancel(), nothing saved |
+
+### Hide "Offer help" for own needs
+
+The backend returns `403` if the reporter tries to commit to their own need. Prevent this in the UI by not rendering the "Offer help" button when `need.reporter_id === currentUser.id`. The reporter id is not in the map response — you need to store it when fetching full need details or rely on the 403 as a fallback.
+
+---
+
 ## File Structure (scaffold files)
 
 ```
