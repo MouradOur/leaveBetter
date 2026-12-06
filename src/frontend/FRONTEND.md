@@ -261,6 +261,92 @@ Error `400`: `{ "detail": "This need has already been processed." }` (already ha
 
 ---
 
+---
+
+## UC3 — Geotag Location on Map (Frontend Only)
+
+UC3 is entirely a frontend concern. The backend receives `latitude` and `longitude` as plain floats — it does not care how the user picked them. All map rendering, geocoding, and pin interaction lives in `LocationPicker.jsx`.
+
+### How it plugs into UC1
+
+Inside `SubmitNeedForm.jsx`, render `<LocationPicker>` in place of raw lat/lon text inputs. When the user confirms a pin, store the returned coordinates in form state and pass them to `submitNeed()`.
+
+```jsx
+const [coords, setCoords] = useState({ latitude: null, longitude: null });
+
+<LocationPicker onLocationSelect={({ latitude, longitude }) =>
+  setCoords({ latitude, longitude })
+} />
+```
+
+### Setup — Google Maps
+
+1. Install the wrapper library:
+   ```bash
+   npm install @react-google-maps/api
+   ```
+
+2. Add your key to `.env`:
+   ```
+   REACT_APP_GOOGLE_MAPS_API_KEY=AIza...
+   ```
+
+3. Enable both APIs in [Google Cloud Console](https://console.cloud.google.com/):
+   - **Maps JavaScript API** — renders the interactive map
+   - **Geocoding API** — resolves address text to lat/lng
+
+### LocationPicker component contract
+
+```jsx
+// Props
+// onLocationSelect({ latitude, longitude, address }) — called when user confirms pin
+
+// Example usage
+<LocationPicker
+  onLocationSelect={({ latitude, longitude, address }) => {
+    setCoords({ latitude, longitude });
+    setResolvedAddress(address); // display-only, do NOT send to backend
+  }}
+/>
+```
+
+The `address` string is display-only — do **not** include it in the POST body. Only `latitude` and `longitude` go to `POST /api/needs/`.
+
+### Recommended implementation steps
+
+1. Load Google Maps with `useJsApiLoader({ googleMapsApiKey, libraries: ['places'] })`
+2. Render `<GoogleMap>` with a draggable `<Marker>` at the current pin position
+3. Add a `<StandaloneSearchBox>` (or Autocomplete) for address search
+4. On search result / pin drag: call `new google.maps.Geocoder().geocode()` to resolve address
+5. Display the resolved address below the map for user confirmation
+6. Add a "Confirm location" button that calls `onLocationSelect()`
+7. Handle all alternative flows (see table below)
+
+### Alternative flows to implement
+
+| Flow | Trigger | Required behaviour |
+|------|---------|-------------------|
+| Happy path | Address resolves, user confirms | Call `onLocationSelect()` |
+| A1: Address not found | Geocoder returns zero results | Show inline error message; allow user to drag pin manually |
+| A2: Geolocation denied | `navigator.geolocation` permission denied or geocoding API unreachable | Skip auto-centering; default to world view; allow manual pin |
+| A3: User cancels | User dismisses the picker without confirming | Do NOT call `onLocationSelect()`; clear coords from parent form state |
+
+### Validation
+
+The backend enforces `latitude` (−90 to 90) and `longitude` (−180 to 180) are required. If the user submits without picking a location the API returns:
+
+```json
+{ "latitude": ["This field is required."], "longitude": ["This field is required."] }
+```
+
+Block form submission client-side when `coords.latitude === null` to give a better UX before the round-trip.
+
+### Scaffold
+
+`src/features/needs/components/LocationPicker.jsx` — implement the full component here. The file contains inline TODO comments guiding the implementation.
+
+---
+
 ## File Structure (scaffold files)
 
 ```
@@ -277,6 +363,7 @@ src/frontend/src/
 │       ├── api/
 │       │   └── needsApi.js       ← submitNeed, fetchMapNeeds, offerCommitment, fetchPendingNeeds, approveNeed, rejectNeed
 │       ├── components/
+│       │   ├── LocationPicker.jsx← UC3 Google Maps pin picker
 │       │   ├── MapPage.jsx       ← UC7 main map view
 │       │   ├── NeedDetailCard.jsx← UC7 pin detail popup
 │       │   ├── NeedMarker.jsx    ← UC7 color-coded map pin
