@@ -1,8 +1,18 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .models import AidNeed
+from .models import AidNeed, ModerationLog
 from .serializers import AidNeedSerializer, AidNeedMapSerializer
+
+
+class IsModerator(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return bool(
+            request.user and
+            request.user.is_authenticated and
+            hasattr(request.user, 'profile') and
+            request.user.profile.is_moderator
+        )
 
 
 class SubmitAidNeedView(generics.CreateAPIView):
@@ -42,3 +52,70 @@ class MapNeedsView(APIView):
 
         serializer = AidNeedMapSerializer(needs, many=True)
         return Response(serializer.data)
+
+
+class PendingNeedsView(APIView):
+    permission_classes = [IsModerator]
+
+    def get(self, request):
+        needs = AidNeed.objects.filter(status=AidNeed.Status.PENDING_REVIEW)
+        serializer = AidNeedSerializer(needs, many=True)
+        return Response(serializer.data)
+
+
+class ApproveNeedView(APIView):
+    permission_classes = [IsModerator]
+
+    def post(self, request, pk):
+        try:
+            need = AidNeed.objects.get(pk=pk)
+        except AidNeed.DoesNotExist:
+            return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        if need.status != AidNeed.Status.PENDING_REVIEW:
+            return Response(
+                {'detail': 'This need has already been processed.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        need.status = AidNeed.Status.VERIFIED
+        need.save()
+        ModerationLog.objects.create(
+            need=need,
+            moderator=request.user,
+            decision=ModerationLog.Decision.APPROVED,
+        )
+        return Response({'detail': 'Need approved.', 'need': AidNeedSerializer(need).data})
+
+
+class RejectNeedView(APIView):
+    permission_classes = [IsModerator]
+
+    def post(self, request, pk):
+        try:
+            need = AidNeed.objects.get(pk=pk)
+        except AidNeed.DoesNotExist:
+            return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        reason = (request.data.get('reason') or '').strip()
+        if not reason:
+            return Response(
+                {'detail': 'A rejection reason is required.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if need.status != AidNeed.Status.PENDING_REVIEW:
+            return Response(
+                {'detail': 'This need has already been processed.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        need.status = AidNeed.Status.REJECTED
+        need.save()
+        ModerationLog.objects.create(
+            need=need,
+            moderator=request.user,
+            decision=ModerationLog.Decision.REJECTED,
+            reason=reason,
+        )
+        return Response({'detail': 'Need rejected.', 'need': AidNeedSerializer(need).data})

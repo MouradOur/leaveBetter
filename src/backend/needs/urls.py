@@ -1,7 +1,10 @@
 from django.urls import path
-from .views import MapNeedsView, SubmitAidNeedView
+from .views import ApproveNeedView, MapNeedsView, PendingNeedsView, RejectNeedView, SubmitAidNeedView
 
 urlpatterns = [
     path('needs/', SubmitAidNeedView.as_view(), name='submit-need'),
     path('needs/map/', MapNeedsView.as_view(), name='map-needs'),
+    path('needs/pending/', PendingNeedsView.as_view(), name='pending-needs'),
+    path('needs/<int:pk>/approve/', ApproveNeedView.as_view(), name='approve-need'),
+    path('needs/<int:pk>/reject/', RejectNeedView.as_view(), name='reject-need'),
 ]
