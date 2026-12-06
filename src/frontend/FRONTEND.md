@@ -450,6 +450,69 @@ Error `400` (already processed):
 
 ---
 
+## UC7 — Browse Needs on Map (Frontend Only)
+
+The backend endpoint for UC7 was implemented in UC1. All map rendering, filtering UI, pin colors, and detail card logic are frontend concerns.
+
+### Backend endpoint (already live)
+
+`GET /api/needs/map/` — see the **Map Needs** section above. Returns only `verified` and `in_progress` needs. Accepts `?category`, `?urgency`, `?q` query params.
+
+### Component responsibilities
+
+| Component | File | Responsibility |
+|-----------|------|---------------|
+| `MapPage` | `MapPage.jsx` | Load needs, render map, search/filter controls, open detail card |
+| `NeedMarker` | `NeedMarker.jsx` | Single color-coded pin, flagged warning badge |
+| `NeedDetailCard` | `NeedDetailCard.jsx` | Need details popup, "Offer help" / "Flag" buttons |
+
+### Pin color rules
+
+| Condition | Color | Note |
+|-----------|-------|------|
+| `status === 'in_progress'` | Green | Overrides urgency color |
+| `urgency === 'critical'` | Red | |
+| `urgency === 'medium'` | Yellow | |
+| `urgency === 'low'` | Blue | |
+
+**Accessibility rule:** `is_flagged === true` must display a ⚠ icon **plus** the text "Under review" — never rely on color alone.
+
+### Filtering
+
+All filtering happens via query params on the existing endpoint — no extra backend work needed.
+
+```js
+// Example: fetch with all active filters
+fetchMapNeeds({ category: 'water', urgency: 'critical', q: 'pump' })
+// → GET /api/needs/map/?category=water&urgency=critical&q=pump
+```
+
+When all filters are cleared, fetch with no params to restore all pins.
+
+### Alternative flows to implement
+
+| Flow | Trigger | Required behaviour |
+|------|---------|-------------------|
+| A1: No results | API returns `[]` | Clear pins, show "No matching needs found" message |
+| A2: Map unavailable | `useJsApiLoader` returns `loadError` | Show error message + "Retry" button, no pins |
+| A3: Volunteer flags | User clicks "Flag" on detail card | Navigate to UC6 flag flow (future UC) |
+
+### Navigating to UC9
+
+When the user clicks "Offer help" in `NeedDetailCard`, navigate to `OfferAidForm` passing the need id:
+
+```jsx
+onOfferHelp(need) → navigate(`/needs/${need.id}/offer`)
+```
+
+### Scaffolds
+
+- `src/features/needs/components/MapPage.jsx`
+- `src/features/needs/components/NeedMarker.jsx`
+- `src/features/needs/components/NeedDetailCard.jsx`
+
+---
+
 ## File Structure (scaffold files)
 
 ```
