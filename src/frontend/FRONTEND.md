@@ -347,6 +347,109 @@ Block form submission client-side when `coords.latitude === null` to give a bett
 
 ---
 
+## UC5 — Validate Need (Moderation Queue)
+
+### Who can access
+
+Only users where `is_moderator: true` (from `GET /api/auth/me/`) may use these endpoints. All three return `403` for regular users.
+
+---
+
+### Pending Queue — `GET /api/needs/pending/`
+
+**Auth required. Moderator only.**
+
+Returns all needs with `status: "pending_review"`. Each item is a full `AidNeed` object (same shape as the submit response).
+
+Success `200`:
+```json
+[
+  {
+    "id": 1,
+    "title": "Broken water pump",
+    "description": "Main well pump is broken",
+    "category": "water",
+    "urgency": "critical",
+    "status": "pending_review",
+    "latitude": 39.80,
+    "longitude": -89.64,
+    "evidence": "/media/evidence/proof.jpg",
+    "is_flagged": false,
+    "created_at": "2026-12-06T10:00:00Z",
+    "updated_at": "2026-12-06T10:00:00Z"
+  }
+]
+```
+
+Error `403`: user is not a moderator.
+
+**Scaffold:** `src/features/needs/components/ModerationQueue.jsx`, `src/features/needs/api/needsApi.js → fetchPendingNeeds()`
+
+---
+
+### Approve Need — `POST /api/needs/{id}/approve/`
+
+**Auth required. Moderator only. No request body.**
+
+Success `200`:
+```json
+{ "detail": "Need approved.", "need": { ...full AidNeed with status "verified"... } }
+```
+
+Error `400` (already processed):
+```json
+{ "detail": "This need has already been processed." }
+```
+
+Error `403`: not a moderator.
+
+**On 400:** show a toast "This need has already been processed." and refresh the queue — another moderator acted first (UC5 A3).
+
+**Scaffold:** `src/features/needs/api/needsApi.js → approveNeed(id)`
+
+---
+
+### Reject Need — `POST /api/needs/{id}/reject/`
+
+**Auth required. Moderator only.**
+
+Request body:
+```json
+{ "reason": "Duplicate submission" }
+```
+
+Success `200`:
+```json
+{ "detail": "Need rejected.", "need": { ...full AidNeed with status "rejected"... } }
+```
+
+Error `400` (missing reason):
+```json
+{ "detail": "A rejection reason is required." }
+```
+
+Error `400` (already processed):
+```json
+{ "detail": "This need has already been processed." }
+```
+
+**Block submission** client-side when the reason field is empty — the API enforces it too but an inline error gives better UX (UC5 A2).
+
+**Scaffold:** `src/features/needs/api/needsApi.js → rejectNeed(id, reason)`
+
+---
+
+### ModerationQueue flows to implement
+
+| Flow | Trigger | Required behaviour |
+|------|---------|-------------------|
+| Basic flow | Moderator approves | Status → verified, remove from queue |
+| A1: Reject with reason | Moderator fills reason + submits | Status → rejected, remove from queue |
+| A2: Reason missing | Submit without reason | Show inline error, stay on form |
+| A3: Already processed | API returns 400 "already processed" | Toast message, refresh queue |
+
+---
+
 ## File Structure (scaffold files)
 
 ```
@@ -365,6 +468,7 @@ src/frontend/src/
 │       ├── components/
 │       │   ├── LocationPicker.jsx← UC3 Google Maps pin picker
 │       │   ├── MapPage.jsx       ← UC7 main map view
+│       │   ├── ModerationQueue.jsx← UC5 moderator review dashboard
 │       │   ├── NeedDetailCard.jsx← UC7 pin detail popup
 │       │   ├── NeedMarker.jsx    ← UC7 color-coded map pin
 │       │   ├── OfferAidForm.jsx  ← UC9 aid offer form
