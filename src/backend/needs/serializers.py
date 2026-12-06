@@ -1,6 +1,6 @@
 import os
 from rest_framework import serializers
-from .models import AidNeed
+from .models import AidCommitment, AidNeed
 
 _ALLOWED_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.pdf'}
 _MAX_EVIDENCE_BYTES = 5 * 1024 * 1024
@@ -46,3 +46,10 @@ class AidNeedMapSerializer(serializers.ModelSerializer):
             'id', 'title', 'category', 'urgency',
             'status', 'latitude', 'longitude', 'is_flagged',
         ]
+
+
+class AidCommitmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AidCommitment
+        fields = ['id', 'status', 'contributions', 'message', 'contact', 'created_at']
+        read_only_fields = ['id', 'status', 'created_at']

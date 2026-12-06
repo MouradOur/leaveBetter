@@ -1,8 +1,8 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .models import AidNeed, ModerationLog
-from .serializers import AidNeedSerializer, AidNeedMapSerializer
+from .models import AidCommitment, AidNeed, ModerationLog
+from .serializers import AidCommitmentSerializer, AidNeedSerializer, AidNeedMapSerializer
 
 
 class IsModerator(permissions.BasePermission):
@@ -119,3 +119,36 @@ class RejectNeedView(APIView):
             reason=reason,
         )
         return Response({'detail': 'Need rejected.', 'need': AidNeedSerializer(need).data})
+
+
+class CommitToNeedView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            need = AidNeed.objects.get(pk=pk)
+        except AidNeed.DoesNotExist:
+            return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        if need.reporter == request.user:
+            return Response(
+                {'detail': 'You cannot offer aid on your own need.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        active_statuses = [AidNeed.Status.VERIFIED, AidNeed.Status.IN_PROGRESS]
+        if need.status not in active_statuses:
+            return Response(
+                {'detail': 'This need is no longer available.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        serializer = AidCommitmentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        commitment = serializer.save(need=need, volunteer=request.user)
+
+        if need.status == AidNeed.Status.VERIFIED:
+            need.status = AidNeed.Status.IN_PROGRESS
+            need.save()
+
+        return Response(AidCommitmentSerializer(commitment).data, status=status.HTTP_201_CREATED)
