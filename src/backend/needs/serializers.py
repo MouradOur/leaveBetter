@@ -1,5 +1,9 @@
+import os
 from rest_framework import serializers
 from .models import AidNeed
+
+_ALLOWED_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.pdf'}
+_MAX_EVIDENCE_BYTES = 5 * 1024 * 1024
 
 
 class AidNeedSerializer(serializers.ModelSerializer):
@@ -20,6 +24,18 @@ class AidNeedSerializer(serializers.ModelSerializer):
     def validate_longitude(self, value):
         if not -180 <= value <= 180:
             raise serializers.ValidationError('Longitude must be between -180 and 180.')
+        return value
+
+    def validate_evidence(self, value):
+        if value is None:
+            return value
+        ext = os.path.splitext(value.name)[1].lower()
+        if ext not in _ALLOWED_EXTENSIONS:
+            raise serializers.ValidationError(
+                'Only JPG, PNG, and PDF files are accepted as evidence.'
+            )
+        if value.size > _MAX_EVIDENCE_BYTES:
+            raise serializers.ValidationError('Evidence file must not exceed 5 MB.')
         return value
 
 
