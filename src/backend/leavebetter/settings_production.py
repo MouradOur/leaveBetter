@@ -6,8 +6,12 @@ DEBUG = False
 SECRET_KEY = os.environ['SECRET_KEY']
 ALLOWED_HOSTS = ['*']  # tighten to Railway domain after first deploy
 
+_db_url = os.environ.get('DATABASE_URL', '')
 DATABASES = {
-    'default': dj_database_url.config(conn_max_age=600, ssl_require=True)
+    'default': dj_database_url.config(
+        conn_max_age=600,
+        ssl_require=not _db_url.startswith('sqlite'),
+    )
 }
 
 # Insert WhiteNoise after SecurityMiddleware
