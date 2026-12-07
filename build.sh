@@ -17,9 +17,10 @@ cd ../backend
 python -m pip install -r requirements.txt
 
 echo "=== Collecting static files ==="
-python manage.py collectstatic --noinput --settings=leavebetter.settings_production
-
-echo "=== Running migrations ==="
-python manage.py migrate --settings=leavebetter.settings_production
+# SECRET_KEY required by settings_production; use a dummy here since
+# collectstatic does not touch the database or use the real key.
+SECRET_KEY=build-time-placeholder \
+  DATABASE_URL=sqlite:////tmp/build.db \
+  python manage.py collectstatic --noinput --settings=leavebetter.settings_production
 
 echo "=== Build complete ==="

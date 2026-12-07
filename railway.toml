@@ -1,8 +1,8 @@
 [build]
-buildCommand = "bash build.sh"
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
 
 [deploy]
-startCommand = "cd src/backend && gunicorn leavebetter.wsgi --bind 0.0.0.0:$PORT --workers 2"
 healthcheckPath = "/api/auth/login/"
 healthcheckTimeout = 30
 restartPolicyType = "on_failure"
