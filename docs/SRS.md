@@ -125,7 +125,8 @@ The platform uses the following technologies:
 - HTML5, CSS3, JavaScript (ES6+)
 
 **External Services & APIs:**
-- Google Maps JavaScript API & Geocoding API
+- Leaflet + OpenStreetMap (open-source map tiles and interactive map; no API key required)
+- Leaflet Geocoding (address-to-coordinate resolution)
 
 **IDE & Version Control:**
 - Visual Studio Code
@@ -147,7 +148,7 @@ This section describes the main use cases shown in the Use Case Diagram. Every u
 #### Core deliverables:
 
 ##### 3.1.1 Register an account (UC12)
-Every user must register before using the platform, so that each report, flag and aid offer can be linked to an identified person. The user registers with an email address and a password; a phone number is tbd.
+Every user must register before using the platform, so that each report, flag and aid offer can be linked to an identified person. The user registers with a username, email address, and password.
 
 ##### 3.1.2 Log in (UC13)
 Registered users log in to use the platform. Moderators log in with moderator privileges.
@@ -159,7 +160,7 @@ This is the core feature of the platform. A reporter submits an aid request. The
 When submitting an aid request, the reporter can optionally attach a photo or PDF document as proof. This helps moderators verify that the request is genuine.
 
 ##### [3.1.5 Geotag location on map (UC3)](use-cases/UC03-geotag-location-on-map.md)
-When creating a report, the location must be specified. The system uses the Google Maps API to convert an address into coordinates and to place a pin accurately on the map. If this fails, the user picks the location manually on the map.
+When creating a report, the location must be specified. The user clicks or drags a pin on the interactive Leaflet map to set coordinates. The confirmed latitude and longitude are attached to the aid report. If no location is picked, form submission is blocked.
 
 ##### 3.1.6 Review pending and flagged reports (UC4)
 To prevent scams and inaccurate information, all new reports enter a review queue. Reports flagged by users also appear in this queue. Moderators inspect the details before a report is shown publicly or while it is under review.
@@ -255,7 +256,7 @@ All team members adhere to established AI policies: prompt requests must be clea
 The interface is self-explanatory. An "About & Safety" page explains how the verification process works, along with a simple contact link for user support.
 
 ### 3.8 Purchased components
-No commercial components are purchased. The system uses open-source libraries and the free development tier of Google Maps Platform.
+No commercial components are purchased. The system uses open-source libraries only (Django, React, Leaflet, OpenStreetMap).
 
 ---
 
@@ -273,8 +274,8 @@ No commercial components are purchased. The system uses open-source libraries an
 *(n/a)*
 
 #### 3.9.3 Software Interfaces
-- Integration with **Google Maps JavaScript API** for rendering map tiles.
-- Integration with **Google Geocoding API** for location conversion.
+- Integration with **Leaflet** (open-source JavaScript library) for rendering interactive map tiles via **OpenStreetMap**.
+- Integration with **Nominatim / Leaflet Geocoding** for location conversion.
 
 #### 3.9.4 Communication Interfaces
 - HTTPS protocol for secure communication between client and server.
