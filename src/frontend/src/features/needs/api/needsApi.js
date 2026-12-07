@@ -5,7 +5,15 @@ const BASE = '/api';
 
 function authHeaders() {
   const token = localStorage.getItem('access');
-  return { Authorization: `Bearer ${token}`, };
+  return { Authorization: `Bearer ${token}` };
+}
+
+function handleUnauthorized(res) {
+  if (res.status === 401) {
+    localStorage.removeItem('access');
+    localStorage.removeItem('refresh');
+    window.location.href = '/login';
+  }
 }
 
 // UC1: submit a new aid need (multipart/form-data for optional evidence file)
@@ -17,6 +25,7 @@ export async function submitNeed(payload) {
   const res = await fetch(`${BASE}/needs/`, {
     method: 'POST', headers: authHeaders(), body: form,
   });
+  handleUnauthorized(res);
   if (!res.ok) throw await res.json();
   return res.json();
 }
@@ -29,6 +38,7 @@ export async function fetchMapNeeds(params = {}) {
   const res = await fetch(`${BASE}/needs/map/${qs ? '?' + qs : ''}`, {
     headers: authHeaders(),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw await res.json();
   return res.json();
 }
@@ -42,35 +52,34 @@ export async function offerCommitment(needId, payload) {
     headers: { ...authHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw await res.json();
   return res.json();
 }
 
-// UC5: fetch pending needs queue (moderators only)
-// Returns: [AidNeed with status=pending_review]
 export async function fetchPendingNeeds() {
   const res = await fetch(`${BASE}/needs/pending/`, { headers: authHeaders() });
+  handleUnauthorized(res);
   if (!res.ok) throw await res.json();
   return res.json();
 }
 
-// UC5: approve a pending need (moderators only)
 export async function approveNeed(needId) {
   const res = await fetch(`${BASE}/needs/${needId}/approve/`, {
     method: 'POST', headers: authHeaders(),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw await res.json();
   return res.json();
 }
 
-// UC5: reject a pending need (moderators only)
-// payload: { reason }
 export async function rejectNeed(needId, reason) {
   const res = await fetch(`${BASE}/needs/${needId}/reject/`, {
     method: 'POST',
     headers: { ...authHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ reason }),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw await res.json();
   return res.json();
 }
