@@ -114,7 +114,7 @@ export default function App() {
             />
             <Route
               path="/submit"
-              element={<ProtectedRoute><SubmitNeedForm onSuccess={() => window.location.href = '/map'} /></ProtectedRoute>}
+              element={<ProtectedRoute><SubmitNeedForm onSuccess={() => setTimeout(() => window.location.href = '/map', 2000)} /></ProtectedRoute>}
             />
             <Route
               path="/moderate"
