@@ -160,3 +160,51 @@ All authenticated endpoints require `Authorization: Bearer <access_token>` in th
 - [Frontend Integration Guide](src/frontend/FRONTEND.md)
 - [Project Blog](https://leavebetter5.wordpress.com/)
 - [GitHub Repository](https://github.com/aylinnyma/leaveBetter)
+
+---
+
+## Deploying to Railway (temporary shared demo)
+
+The app can be deployed as a single Railway service. The React frontend is built into static files and served by Django — no separate frontend service needed.
+
+### Steps
+
+1. **Push this branch / merge to `main`** so Railway can read the repo.
+
+2. **Create a Railway project**  
+   Go to [railway.app](https://railway.app) → New Project → Deploy from GitHub repo → select `aylinnyma/leaveBetter`.  
+   Railway detects `railway.toml` automatically.
+
+3. **Add a PostgreSQL database**  
+   In the project dashboard: **New → Database → PostgreSQL**.  
+   Railway sets `DATABASE_URL` automatically.
+
+4. **Set environment variables** in the service's Variables tab:
+
+   | Variable | Value |
+   |----------|-------|
+   | `SECRET_KEY` | A random 50-char string (see below) |
+   | `DJANGO_SETTINGS_MODULE` | `leavebetter.settings_production` |
+   | `PYTHONPATH` | `src/backend` |
+
+   Generate a secret key:
+   ```bash
+   source .venv/bin/activate
+   python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+   ```
+
+5. **Trigger a deploy** — Railway builds automatically on push. Watch the build log for `=== Build complete ===`.
+
+6. **Create a moderator account**  
+   Once deployed, open a Railway shell or use the CLI:
+   ```bash
+   railway run python src/backend/manage.py createsuperuser --settings=leavebetter.settings_production
+   ```
+   Then log in at `/admin/` on the live URL, open the user's Profile, and tick **Is moderator**.
+
+### Notes
+
+- **Ephemeral file uploads:** Evidence photos are stored on Railway's ephemeral filesystem and will be lost on redeploy. Acceptable for a temporary demo.
+- **`ALLOWED_HOSTS`** is set to `['*']` by default. After the first deploy, replace it with your exact Railway URL in `settings_production.py`.
+- See `.env.example` at the repo root for a full list of required environment variables.
+

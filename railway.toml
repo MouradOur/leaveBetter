@@ -6,7 +6,3 @@ startCommand = "cd src/backend && gunicorn leavebetter.wsgi --bind 0.0.0.0:$PORT
 healthcheckPath = "/api/auth/login/"
 healthcheckTimeout = 30
 restartPolicyType = "on_failure"
-
-[environments.production.variables]
-DJANGO_SETTINGS_MODULE = "leavebetter.settings_production"
-PYTHONPATH = "src/backend"
