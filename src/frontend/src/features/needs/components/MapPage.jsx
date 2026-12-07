@@ -10,9 +10,18 @@ const DEFAULT_CENTER = [20, 0];
 const CATEGORIES = ['', 'water', 'food', 'education', 'health', 'construction', 'other'];
 const URGENCIES = ['', 'critical', 'medium', 'low'];
 
+function loadPendingFromSession() {
+  try {
+    return JSON.parse(sessionStorage.getItem('pendingNeeds') || '[]');
+  } catch {
+    return [];
+  }
+}
+
 export default function MapPage() {
   const navigate = useNavigate();
   const [needs, setNeeds] = useState([]);
+  const [pendingNeeds, setPendingNeeds] = useState(loadPendingFromSession);
   const [selectedNeed, setSelectedNeed] = useState(null);
   const [filters, setFilters] = useState({ category: '', urgency: '', q: '' });
   const [fetchError, setFetchError] = useState(false);
@@ -25,6 +34,13 @@ export default function MapPage() {
         Object.entries(params).filter(([, v]) => v !== '')
       );
       const data = await fetchMapNeeds(clean);
+      // Remove pending needs that are now approved (appear in map data)
+      const approvedIds = new Set(data.map(n => n.id));
+      setPendingNeeds(prev => {
+        const remaining = prev.filter(n => !approvedIds.has(n.id));
+        sessionStorage.setItem('pendingNeeds', JSON.stringify(remaining));
+        return remaining;
+      });
       setNeeds(data);
     } catch {
       setFetchError(true);
@@ -57,6 +73,8 @@ export default function MapPage() {
     alert(`UC6 (Flag) is not yet implemented. Need: ${need.title}`);
   }
 
+  const allVisible = needs.length + pendingNeeds.length;
+
   return (
     <div style={styles.wrap}>
       <div style={styles.controls}>
@@ -87,6 +105,12 @@ export default function MapPage() {
         </select>
       </div>
 
+      {pendingNeeds.length > 0 && (
+        <div style={styles.pendingBanner}>
+          🕐 {pendingNeeds.length} of your submitted need{pendingNeeds.length > 1 ? 's are' : ' is'} awaiting moderation (shown in orange)
+        </div>
+      )}
+
       {fetchError && (
         <div style={styles.fetchError}>
           Could not load needs.
@@ -94,7 +118,7 @@ export default function MapPage() {
         </div>
       )}
 
-      {!fetchError && needs.length === 0 && (
+      {!fetchError && allVisible === 0 && (
         <div style={styles.noResults}>No matching needs found.</div>
       )}
 
@@ -111,7 +135,19 @@ export default function MapPage() {
         {needs.map(need => (
           <NeedMarker key={need.id} need={need} onClick={setSelectedNeed} />
         ))}
+        {pendingNeeds.map(need => (
+          <NeedMarker key={`pending-${need.id}`} need={need} onClick={setSelectedNeed} />
+        ))}
       </MapContainer>
+
+      <div style={styles.legend}>
+        <span style={styles.legendItem}><span style={{...styles.dot, background:'#f97316'}}/>Pending (yours)</span>
+        <span style={styles.legendItem}><span style={{...styles.dot, background:'#dc2626'}}/>Critical</span>
+        <span style={styles.legendItem}><span style={{...styles.dot, background:'#ca8a04'}}/>Medium</span>
+        <span style={styles.legendItem}><span style={{...styles.dot, background:'#2563eb'}}/>Low</span>
+        <span style={styles.legendItem}><span style={{...styles.dot, background:'#16a34a'}}/>In progress</span>
+        <span style={styles.legendItem}><span style={{...styles.dot, background:'#6b7280'}}/>Flagged</span>
+      </div>
 
       {selectedNeed && (
         <NeedDetailCard
@@ -136,18 +172,27 @@ const styles = {
     flex: 1, minWidth: 130, padding: '8px 10px',
     border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 14,
   },
-  map: { width: '100%', height: 'calc(100vh - 180px)', borderRadius: 8 },
+  map: { width: '100%', height: 'calc(100vh - 220px)', borderRadius: 8 },
+  pendingBanner: {
+    background: '#fff7ed', border: '1px solid #fed7aa',
+    color: '#c2410c', padding: '8px 14px', borderRadius: 4, fontSize: 13,
+  },
   fetchError: {
     display: 'flex', alignItems: 'center', gap: 10,
     background: '#fef2f2', border: '1px solid #fca5a5',
     color: '#b91c1c', padding: '8px 14px', borderRadius: 4, fontSize: 14,
   },
   noResults: {
-    textAlign: 'center', color: '#6b7280', fontSize: 14,
-    padding: '10px 0',
+    textAlign: 'center', color: '#6b7280', fontSize: 14, padding: '10px 0',
   },
   retryInline: {
     padding: '4px 12px', background: '#0F2A44', color: '#fff',
     border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 13,
   },
+  legend: {
+    display: 'flex', gap: 16, flexWrap: 'wrap',
+    fontSize: 12, color: '#475569', padding: '4px 2px',
+  },
+  legendItem: { display: 'flex', alignItems: 'center', gap: 5 },
+  dot: { width: 10, height: 10, borderRadius: '50%', display: 'inline-block' },
 };

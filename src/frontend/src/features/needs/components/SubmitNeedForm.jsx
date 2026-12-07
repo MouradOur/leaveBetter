@@ -54,6 +54,12 @@ export default function SubmitNeedForm({ onSuccess }) {
       };
       if (!payload.evidence) delete payload.evidence;
       const data = await submitNeed(payload);
+
+      // Save pending need to sessionStorage so MapPage can show it immediately
+      const pending = JSON.parse(sessionStorage.getItem('pendingNeeds') || '[]');
+      pending.push(data.need);
+      sessionStorage.setItem('pendingNeeds', JSON.stringify(pending));
+
       setSubmitted(true);
       onSuccess(data.need);
     } catch (err) {

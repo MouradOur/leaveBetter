@@ -3,6 +3,7 @@ import { Marker, Tooltip } from 'react-leaflet';
 import L from 'leaflet';
 
 function pinColor(need) {
+  if (need.status === 'pending_review') return '#f97316';
   if (need.status === 'in_progress') return '#16a34a';
   if (need.urgency === 'critical') return '#dc2626';
   if (need.urgency === 'low') return '#2563eb';
