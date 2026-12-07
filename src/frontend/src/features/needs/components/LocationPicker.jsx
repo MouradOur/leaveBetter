@@ -135,7 +135,7 @@ export default function LocationPicker({ onLocationSelect }) {
           <p style={styles.coords}>
             Lat: {pin.lat.toFixed(6)}, Lng: {pin.lng.toFixed(6)}
           </p>
-          <button onClick={handleConfirm} style={styles.confirmBtn}>
+          <button type="button" onClick={handleConfirm} style={styles.confirmBtn}>
             Confirm location
           </button>
         </div>
