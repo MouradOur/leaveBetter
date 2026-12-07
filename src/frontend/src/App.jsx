@@ -95,7 +95,7 @@ export default function App() {
 
   return (
     <AuthContext.Provider value={{ user, setUser }}>
-      <BrowserRouter>
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <NavBar user={user} onLogout={handleLogout} />
         <main style={styles.main}>
           <Routes>

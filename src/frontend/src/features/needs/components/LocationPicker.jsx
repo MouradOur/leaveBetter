@@ -1,70 +1,86 @@
-import React, { useState, useRef, useCallback } from 'react';
-import { GoogleMap, Marker, StandaloneSearchBox, useJsApiLoader } from '@react-google-maps/api';
+import React, { useState, useEffect, useRef } from 'react';
+import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
-const LIBRARIES = ['places'];
-const DEFAULT_CENTER = { lat: 20, lng: 0 };
-const DEFAULT_ZOOM = 2;
+// Fix default marker icon broken by webpack
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: require('leaflet/dist/images/marker-icon-2x.png'),
+  iconUrl: require('leaflet/dist/images/marker-icon.png'),
+  shadowUrl: require('leaflet/dist/images/marker-shadow.png'),
+});
+
+const DEFAULT_CENTER = [20, 0];
+
+function ClickHandler({ onMapClick }) {
+  useMapEvents({ click: (e) => onMapClick(e.latlng) });
+  return null;
+}
+
+function FlyTo({ position }) {
+  const map = useMap();
+  useEffect(() => {
+    if (position) map.flyTo(position, 13);
+  }, [position, map]);
+  return null;
+}
+
+async function reverseGeocode(lat, lng) {
+  const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`;
+  const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+  if (!res.ok) throw new Error('Geocode failed');
+  const data = await res.json();
+  return data.display_name || '';
+}
+
+async function forwardGeocode(query) {
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`;
+  const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+  if (!res.ok) throw new Error('Search failed');
+  const data = await res.json();
+  if (!data.length) return null;
+  return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), address: data[0].display_name };
+}
 
 export default function LocationPicker({ onLocationSelect }) {
-  const { isLoaded, loadError } = useJsApiLoader({
-    googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY || '',
-    libraries: LIBRARIES,
-  });
-
   const [pin, setPin] = useState(null);
   const [address, setAddress] = useState('');
   const [geocodeError, setGeocodeError] = useState('');
-  const [center, setCenter] = useState(DEFAULT_CENTER);
-  const searchBoxRef = useRef(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searching, setSearching] = useState(false);
 
-  const geocode = useCallback((latLng) => {
-    if (!window.google) return;
-    new window.google.maps.Geocoder().geocode({ location: latLng }, (results, status) => {
-      if (status === 'OK' && results[0]) {
-        setAddress(results[0].formatted_address);
-        setGeocodeError('');
-      } else {
-        setAddress('');
-        setGeocodeError('Address not found. You can still confirm this pin location.');
-      }
-    });
-  }, []);
-
-  function handleMapClick(e) {
-    const latLng = { lat: e.latLng.lat(), lng: e.latLng.lng() };
-    setPin(latLng);
-    geocode(latLng);
-  }
-
-  function handleMarkerDrag(e) {
-    const latLng = { lat: e.latLng.lat(), lng: e.latLng.lng() };
-    setPin(latLng);
-    geocode(latLng);
-  }
-
-  function handleSearchBoxLoad(ref) {
-    searchBoxRef.current = ref;
-  }
-
-  function handlePlacesChanged() {
-    const places = searchBoxRef.current.getPlaces();
-    if (!places || places.length === 0) {
-      setGeocodeError('Address not found. Try dragging the pin manually.');
-      return;
-    }
-    const place = places[0];
-    if (!place.geometry) {
-      setGeocodeError('No location data for that address.');
-      return;
-    }
-    const latLng = {
-      lat: place.geometry.location.lat(),
-      lng: place.geometry.location.lng(),
-    };
-    setPin(latLng);
-    setCenter(latLng);
-    setAddress(place.formatted_address || '');
+  async function handleMapClick(latlng) {
+    setPin(latlng);
     setGeocodeError('');
+    try {
+      const addr = await reverseGeocode(latlng.lat, latlng.lng);
+      setAddress(addr);
+    } catch {
+      setAddress('');
+      setGeocodeError('Address not found. You can still confirm this pin location.');
+    }
+  }
+
+  async function handleSearch(e) {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+    setSearching(true);
+    setGeocodeError('');
+    try {
+      const result = await forwardGeocode(searchQuery);
+      if (!result) {
+        setGeocodeError('Address not found. Try dragging the pin manually.');
+        return;
+      }
+      const latlng = { lat: result.lat, lng: result.lng };
+      setPin(latlng);
+      setAddress(result.address);
+    } catch {
+      setGeocodeError('Search failed. Try again.');
+    } finally {
+      setSearching(false);
+    }
   }
 
   function handleConfirm() {
@@ -72,43 +88,45 @@ export default function LocationPicker({ onLocationSelect }) {
     onLocationSelect({ latitude: pin.lat, longitude: pin.lng, address });
   }
 
-  if (loadError) {
-    return (
-      <div style={styles.error}>
-        Map failed to load. Please check your API key or internet connection.
-        {geocodeError && <p>{geocodeError}</p>}
-      </div>
-    );
-  }
-
-  if (!isLoaded) return <div style={styles.placeholder}>Loading map…</div>;
-
   return (
     <div style={styles.wrap}>
-      <StandaloneSearchBox onLoad={handleSearchBoxLoad} onPlacesChanged={handlePlacesChanged}>
+      <form onSubmit={handleSearch} style={styles.searchRow}>
         <input
           type="text"
           placeholder="Search for an address…"
+          value={searchQuery}
+          onChange={e => setSearchQuery(e.target.value)}
           style={styles.searchInput}
         />
-      </StandaloneSearchBox>
+        <button type="submit" disabled={searching} style={styles.searchBtn}>
+          {searching ? '…' : 'Search'}
+        </button>
+      </form>
 
       {geocodeError && <p style={styles.geocodeError}>{geocodeError}</p>}
 
-      <GoogleMap
-        mapContainerStyle={styles.map}
-        center={center}
-        zoom={pin ? 13 : DEFAULT_ZOOM}
-        onClick={handleMapClick}
+      <MapContainer
+        center={DEFAULT_CENTER}
+        zoom={2}
+        style={styles.map}
+        scrollWheelZoom
       >
+        <TileLayer
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        />
+        <ClickHandler onMapClick={handleMapClick} />
         {pin && (
-          <Marker
-            position={pin}
-            draggable
-            onDragEnd={handleMarkerDrag}
-          />
+          <>
+            <FlyTo position={[pin.lat, pin.lng]} />
+            <Marker
+              position={[pin.lat, pin.lng]}
+              draggable
+              eventHandlers={{ dragend: (e) => handleMapClick(e.target.getLatLng()) }}
+            />
+          </>
         )}
-      </GoogleMap>
+      </MapContainer>
 
       {pin && (
         <div style={styles.confirmation}>
@@ -131,13 +149,16 @@ export default function LocationPicker({ onLocationSelect }) {
 
 const styles = {
   wrap: { display: 'flex', flexDirection: 'column', gap: 8 },
+  searchRow: { display: 'flex', gap: 6 },
   searchInput: {
-    width: '100%', padding: '8px 12px', fontSize: 14,
-    border: '1px solid #cbd5e1', borderRadius: 4, boxSizing: 'border-box',
+    flex: 1, padding: '8px 12px', fontSize: 14,
+    border: '1px solid #cbd5e1', borderRadius: 4,
+  },
+  searchBtn: {
+    padding: '8px 16px', background: '#0F2A44', color: '#fff',
+    border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 14,
   },
   map: { width: '100%', height: 320, borderRadius: 6, border: '1px solid #e2e8f0' },
-  placeholder: { height: 320, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8' },
-  error: { padding: 16, background: '#fef2f2', color: '#b91c1c', borderRadius: 4 },
   geocodeError: { color: '#b45309', fontSize: 13, margin: '2px 0' },
   confirmation: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 4, padding: 12 },
   addressText: { margin: '0 0 4px', fontSize: 14, color: '#065f46' },

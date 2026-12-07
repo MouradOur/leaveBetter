@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { GoogleMap, useJsApiLoader } from '@react-google-maps/api';
+import { MapContainer, TileLayer } from 'react-leaflet';
 import { useNavigate } from 'react-router-dom';
+import 'leaflet/dist/leaflet.css';
 import { fetchMapNeeds } from '../api/needsApi';
 import NeedMarker from './NeedMarker';
 import NeedDetailCard from './NeedDetailCard';
 
-const LIBRARIES = ['places'];
-const DEFAULT_CENTER = { lat: 20, lng: 0 };
+const DEFAULT_CENTER = [20, 0];
 const CATEGORIES = ['', 'water', 'food', 'education', 'health', 'construction', 'other'];
 const URGENCIES = ['', 'critical', 'medium', 'low'];
 
@@ -15,14 +15,8 @@ export default function MapPage() {
   const [needs, setNeeds] = useState([]);
   const [selectedNeed, setSelectedNeed] = useState(null);
   const [filters, setFilters] = useState({ category: '', urgency: '', q: '' });
-  const [loadError, setLoadError] = useState(false);
   const [fetchError, setFetchError] = useState(false);
   const qTimer = useRef(null);
-
-  const { isLoaded, loadError: mapLoadError } = useJsApiLoader({
-    googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY || '',
-    libraries: LIBRARIES,
-  });
 
   const loadNeeds = useCallback(async (params) => {
     setFetchError(false);
@@ -37,11 +31,7 @@ export default function MapPage() {
     }
   }, []);
 
-  useEffect(() => { loadNeeds(filters); }, []);
-
-  useEffect(() => {
-    if (mapLoadError) setLoadError(true);
-  }, [mapLoadError]);
+  useEffect(() => { loadNeeds(filters); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleFilterChange(key, value) {
     const next = { ...filters, [key]: value };
@@ -56,7 +46,6 @@ export default function MapPage() {
 
   function handleRetry() {
     setFetchError(false);
-    setLoadError(false);
     loadNeeds(filters);
   }
 
@@ -66,15 +55,6 @@ export default function MapPage() {
 
   function handleFlag(need) {
     alert(`UC6 (Flag) is not yet implemented. Need: ${need.title}`);
-  }
-
-  if (loadError) {
-    return (
-      <div style={styles.centered}>
-        <p style={{ color: '#b91c1c' }}>Map failed to load. Check your API key or internet connection.</p>
-        <button onClick={handleRetry} style={styles.retryBtn}>Retry</button>
-      </div>
-    );
   }
 
   return (
@@ -114,23 +94,24 @@ export default function MapPage() {
         </div>
       )}
 
-      {!fetchError && needs.length === 0 && !loadError && (
+      {!fetchError && needs.length === 0 && (
         <div style={styles.noResults}>No matching needs found.</div>
       )}
 
-      {isLoaded ? (
-        <GoogleMap
-          mapContainerStyle={styles.map}
-          center={DEFAULT_CENTER}
-          zoom={2}
-        >
-          {needs.map(need => (
-            <NeedMarker key={need.id} need={need} onClick={setSelectedNeed} />
-          ))}
-        </GoogleMap>
-      ) : (
-        <div style={styles.mapPlaceholder}>Loading map…</div>
-      )}
+      <MapContainer
+        center={DEFAULT_CENTER}
+        zoom={2}
+        style={styles.map}
+        scrollWheelZoom
+      >
+        <TileLayer
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        />
+        {needs.map(need => (
+          <NeedMarker key={need.id} need={need} onClick={setSelectedNeed} />
+        ))}
+      </MapContainer>
 
       {selectedNeed && (
         <NeedDetailCard
@@ -156,15 +137,6 @@ const styles = {
     border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 14,
   },
   map: { width: '100%', height: 'calc(100vh - 180px)', borderRadius: 8 },
-  mapPlaceholder: {
-    width: '100%', height: 'calc(100vh - 180px)',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#f8fafc', borderRadius: 8, color: '#94a3b8',
-  },
-  centered: {
-    display: 'flex', flexDirection: 'column', alignItems: 'center',
-    gap: 12, paddingTop: 80,
-  },
   fetchError: {
     display: 'flex', alignItems: 'center', gap: 10,
     background: '#fef2f2', border: '1px solid #fca5a5',
@@ -173,10 +145,6 @@ const styles = {
   noResults: {
     textAlign: 'center', color: '#6b7280', fontSize: 14,
     padding: '10px 0',
-  },
-  retryBtn: {
-    padding: '8px 20px', background: '#0F2A44', color: '#fff',
-    border: 'none', borderRadius: 4, cursor: 'pointer',
   },
   retryInline: {
     padding: '4px 12px', background: '#0F2A44', color: '#fff',
