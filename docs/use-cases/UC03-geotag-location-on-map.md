@@ -2,7 +2,7 @@
 
 **Type:** CRUD – **Create**
 **Primary actor:** Reporter
-**Supporting systems:** Google Maps JavaScript API & Geocoding API
+**Supporting systems:** Leaflet + OpenStreetMap
 **Included by:** [UC1: Submit aid need with evidence](../use-cases/UC01-submit-aid-need-with-evidence.md)
 
 ## 1. Use-Case Name
@@ -11,7 +11,7 @@ Geotag location on map
 
 ### 1.1 Brief Description
 
-During the creation of an aid need report (UC1), a logged-in Reporter specifies the exact geographical location of the need by searching for an address/place or dragging a pin on an interactive map. The system resolves the address into valid latitude and longitude coordinates using the Google Geocoding API, displays the resolved address and pin for confirmation, and attaches the coordinates to the report.
+During the creation of an aid need report (UC1), a logged-in Reporter specifies the exact geographical location of the need by clicking or dragging a pin on an interactive Leaflet/OpenStreetMap map. The confirmed latitude and longitude are attached to the report.
 
 Behavior as executable scenarios: [UC3 feature file](/features/UC03_geotag_location.feature)
 
@@ -57,7 +57,7 @@ Behavior as executable scenarios: [UC3 feature file](/features/UC03_geotag_locat
 
 - **Data Integrity:** Every aid need report must have valid geographical coordinates (latitude and longitude) before it can be saved .
 - **Performance:** The interactive map must load and render smoothly within 2 seconds on a standard mobile connection.
-- **External Interface:** Uses Google Maps JavaScript API for map rendering and Google Geocoding API for coordinate/address resolution over HTTPS .
+- **External Interface:** Uses Leaflet JavaScript library with OpenStreetMap tile layers for map rendering. No API key is required.
 
 ## 4. Preconditions
 
