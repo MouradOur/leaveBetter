@@ -125,9 +125,9 @@ export default function SubmitNeedForm({ onSuccess }) {
 
       <label style={styles.label}>Location *
         <LocationPicker onLocationSelect={handleLocationSelect} />
-        {resolvedAddress && (
-          <span style={{ fontSize: 13, color: '#065f46', marginTop: 4 }}>
-            📍 {resolvedAddress}
+        {coords.latitude !== null && (
+          <span style={styles.locationConfirmed}>
+            ✅ Location confirmed{resolvedAddress ? `: ${resolvedAddress}` : ''}
           </span>
         )}
         {errors.latitude && <span style={styles.fieldError}>{[].concat(errors.latitude).join(' ')}</span>}
@@ -143,6 +143,10 @@ export default function SubmitNeedForm({ onSuccess }) {
         />
         {errors.evidence && <span style={styles.fieldError}>{[].concat(errors.evidence).join(' ')}</span>}
       </label>
+
+      {errors.latitude && (
+        <p style={styles.errorBanner}>{[].concat(errors.latitude).join(' ')}</p>
+      )}
 
       <button type="submit" disabled={loading} style={styles.btn}>
         {loading ? 'Submitting…' : 'Submit Need'}
@@ -173,6 +177,7 @@ const styles = {
     color: '#b91c1c', padding: '8px 12px', borderRadius: 4, fontSize: 14, margin: 0,
   },
   fieldError: { color: '#b91c1c', fontSize: 12 },
+  locationConfirmed: { fontSize: 13, color: '#065f46', marginTop: 4 },
   successBox: {
     maxWidth: 480, margin: '40px auto', padding: 24,
     background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 8,
