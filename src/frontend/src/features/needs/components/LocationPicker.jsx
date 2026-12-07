@@ -63,7 +63,7 @@ export default function LocationPicker({ onLocationSelect }) {
   }
 
   async function handleSearch(e) {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     if (!searchQuery.trim()) return;
     setSearching(true);
     setGeocodeError('');
@@ -90,18 +90,19 @@ export default function LocationPicker({ onLocationSelect }) {
 
   return (
     <div style={styles.wrap}>
-      <form onSubmit={handleSearch} style={styles.searchRow}>
+      <div style={styles.searchRow}>
         <input
           type="text"
           placeholder="Search for an address…"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && handleSearch(e)}
           style={styles.searchInput}
         />
-        <button type="submit" disabled={searching} style={styles.searchBtn}>
+        <button type="button" onClick={handleSearch} disabled={searching} style={styles.searchBtn}>
           {searching ? '…' : 'Search'}
         </button>
-      </form>
+      </div>
 
       {geocodeError && <p style={styles.geocodeError}>{geocodeError}</p>}
 
