@@ -9,4 +9,7 @@ __pycache__/
 # Django
 db.sqlite3
 media/
-staticfiles/
+src/backend/staticfiles/
+
+# React build output
+src/frontend/build/

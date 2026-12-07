@@ -2,7 +2,7 @@
 
 **Type:** CRUD – **Read**
 **Primary actor:** Volunteer (logged-in user)
-**Supporting systems:** Google Maps JavaScript API
+**Supporting systems:** Leaflet + OpenStreetMap
 **Extends / Leads to:** UC8: Filter by category and urgency, [UC9: Offer aid commitment](UC09-offer-aid-commitment.md)
 
 ## 1. Use-Case Name
@@ -48,7 +48,7 @@ Behavior as executable scenarios: [UC7 feature file](/features/UC07_browse_needs
 4. The flow continues at step 5.
 
 **A2: Map service unavailable or fails to load** (at step 2 or 3)
-1. The Google Maps JavaScript API fails to respond or load tiles within the expected timeframe.
+1. The Leaflet map fails to load tiles within the expected timeframe.
 2. The system displays an error message informing the Volunteer that the map is temporarily unavailable and offers a retry option.
 3. No map pins are rendered. The use case ends.
 
