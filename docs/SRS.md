@@ -42,7 +42,7 @@ The system consists of the following subsystems:
 - **Account system:** Every user must register and log in, so that all reports, flags and aid offers are linked to an identified person.
 - **Reporting system:** Users can report local shortages (such as clean water, school supplies, or medicine) using a structured form, an optional photo and a location on the map.
 - **Verification and moderation system:** Moderators review new reports and reports flagged by users. They validate or reject them, and can block users who abuse the platform.
-- **Interactive map and discovery system:** An interactive map powered by Google Maps displays verified needs as pins categorized by urgency, with filters.
+- **Interactive map and discovery system:** An interactive map powered by Leaflet and OpenStreetMap displays verified needs as pins categorized by urgency, with filters.
 - **Fulfillment and matching system:** Volunteers can choose a need, pledge support or items, and update the status of the request until it is solved.
 
 ### 1.3 Definitions, Acronyms and Abbreviations
@@ -82,7 +82,7 @@ Inspired by mutual-aid networks and responsible travel ideas, LeaveBetter connec
 
 ![Overall Use Case Diagram](../assets/UseCaseDiagram.png)
 
-**Actors:** Reporter, Volunteer and Moderator are roles of a registered user. A user is the Reporter of the requests they submitted and a Volunteer on requests submitted by others. The **Google Maps API** is an external (secondary) actor used for geocoding and map display.
+**Actors:** Reporter, Volunteer and Moderator are roles of a registered user. A user is the Reporter of the requests they submitted and a Volunteer on requests submitted by others. **OpenStreetMap** (via Leaflet) provides the map tile layer.
 
 - **MVP / Core deliverables:**
   - UC12: Register an account

@@ -130,7 +130,7 @@ The system covers UC1 to UC14. Actors: Reporter, Volunteer, Moderator.
 
 ### 5.1 Overview
 
-The backend is a Django project with a layered flow: a request enters through `urls.py`, is handled by a controller, validated by a serializer, and uses a model that reads and writes the database. The frontend talks to the backend over HTTP with JSON, and to Google Maps directly.
+The backend is a Django project with a layered flow: a request enters through `urls.py`, is handled by a controller, validated by a serializer, and uses a model that reads and writes the database. The frontend talks to the backend over HTTP with JSON, and renders the map using Leaflet + OpenStreetMap.
 
 ![Backend View](../assets/backend_diagram.png)
 
