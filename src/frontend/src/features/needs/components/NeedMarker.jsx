@@ -1,28 +1,62 @@
-// UC7 — Need Map Marker
-// Renders a single colored pin on the Google Map.
-//
-// Props:
-//   need     — object: { id, title, latitude, longitude, urgency, status, is_flagged }
-//   onClick  — function(need): called when the marker is clicked
-//
-// Pin color rules (from UC7 spec):
-//   status === 'in_progress'         → green  (overrides urgency color)
-//   urgency === 'critical'           → red
-//   urgency === 'medium'             → yellow
-//   urgency === 'low'                → blue
-//
-// Flagged needs (is_flagged === true):
-//   Show a warning icon on or beside the pin.
-//   Must NOT rely only on color — use an icon + visible text for accessibility.
-//
-// TODO: implement component body
-//   1. Compute pin color from status/urgency using the rules above
-//   2. Use <Marker> from @react-google-maps/api with a custom icon SVG or
-//      MarkerClusterer if many pins are present
-//   3. If need.is_flagged: overlay a warning badge (⚠ icon) on the marker
-//   4. Set onClick handler to call props.onClick(need)
+import React from 'react';
+import { Marker, Tooltip } from 'react-leaflet';
+import L from 'leaflet';
+
+function pinColor(need) {
+  if (need.status === 'pending_review') return '#f97316';
+  if (need.status === 'in_progress') return '#16a34a';
+  if (need.urgency === 'critical') return '#dc2626';
+  if (need.urgency === 'low') return '#2563eb';
+  return '#ca8a04';
+}
+
+function makeDivIcon(color, label) {
+  const html = `
+    <div style="
+      width:28px;height:36px;
+      background:${color};
+      border:2px solid #fff;
+      border-radius:50% 50% 50% 0;
+      transform:rotate(-45deg);
+      box-shadow:0 2px 6px rgba(0,0,0,.35);
+      display:flex;align-items:center;justify-content:center;
+    ">
+      <div style="transform:rotate(45deg);font-size:11px;color:#fff;font-weight:700;">${label}</div>
+    </div>`;
+  return L.divIcon({ html, className: '', iconSize: [28, 36], iconAnchor: [14, 36] });
+}
+
+function makeFlaggedIcon() {
+  const html = `
+    <div style="
+      width:36px;height:44px;
+      background:#6b7280;
+      border:2px solid #fff;
+      border-radius:50% 50% 50% 0;
+      transform:rotate(-45deg);
+      box-shadow:0 2px 6px rgba(0,0,0,.35);
+      display:flex;align-items:center;justify-content:center;
+    ">
+      <div style="transform:rotate(45deg);font-size:14px;">⚠</div>
+    </div>`;
+  return L.divIcon({ html, className: '', iconSize: [36, 44], iconAnchor: [18, 44] });
+}
 
 export default function NeedMarker({ need, onClick }) {
-  // TODO: implement
-  return null;
+  const icon = need.is_flagged
+    ? makeFlaggedIcon()
+    : makeDivIcon(pinColor(need), '');
+
+  const title = need.is_flagged ? `${need.title} — ⚠ Under review` : need.title;
+
+  return (
+    <Marker
+      position={[parseFloat(need.latitude), parseFloat(need.longitude)]}
+      icon={icon}
+      title={title}
+      eventHandlers={{ click: () => onClick(need) }}
+    >
+      <Tooltip>{title}</Tooltip>
+    </Marker>
+  );
 }
